@@ -10,6 +10,26 @@ custom-card dependencies.
 
 ## Installation
 
+### HACS
+
+1. In HACS, open the three-dot menu, select **Custom repositories**, and add
+   `https://github.com/mayberryjp/tcpmesh-card` as a **Dashboard** repository.
+2. Find **TCP Mesh Card** in HACS and select **Download**. HACS normally adds
+   the resource automatically; if it does not, add
+   `/hacsfiles/tcpmesh-card/tcpmesh-card.js` as a JavaScript module in
+   **Settings → Dashboards → Resources**. Remove any older resource for this
+   card to avoid loading it twice.
+3. Add a manual dashboard card using
+   [the Office example](tcpmesh-card.example.yaml), and change the site, peers,
+   and entity IDs for your Home Assistant instance.
+
+After an update is pushed, let HACS detect it or select **Update information**,
+then download or **Redownload** the updated version and reload the dashboard.
+Updating information alone does not download the card. If releases exist, select
+the default branch when you need changes newer than the latest release.
+
+### Manual
+
 1. Copy `tcpmesh-card.js` to the Home Assistant configuration directory as
    `www/tcpmesh-card.js`.
 2. In **Settings → Dashboards → Resources**, add `/local/tcpmesh-card.js` as a

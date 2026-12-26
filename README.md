@@ -23,6 +23,7 @@ custom-card dependencies.
 | Option | Required | Description |
 | --- | --- | --- |
 | `site` | Yes | Name of the local site. |
+| `history_hours` | No | Hours shown in the connection history bars, from 1 to 168. Default 24; `0` hides them. |
 | `peers` | Yes | List of peers to display. |
 | `peers[].name` | Yes | Peer name shown on the card. |
 | `peers[].connection` | Yes | Connectivity `binary_sensor` entity. |
@@ -44,6 +45,16 @@ Missing entity IDs are reported on the card. Latency summaries use available
 readings from connected peers only; a disconnect total is marked partial when
 not every peer has a valid count. Disconnect counts reset when the tcpmesh
 daemon restarts.
+
+## Connection history
+
+One bar per peer shows when it was connected (green), disconnected (red), or
+unknown (gray). Hover over a segment to see its time range. Very short drops are
+drawn at least 2 pixels wide so they stay visible.
+
+History comes from the Home Assistant recorder, so connection entities must not
+be excluded from it, and the period is limited by how long it keeps data (10
+days by default).
 
 ## Tests
 

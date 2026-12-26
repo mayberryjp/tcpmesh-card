@@ -300,7 +300,7 @@ class TcpmeshCard extends HTMLElement {
   _drawMap(svg, peers) {
     const ns = "http://www.w3.org/2000/svg";
     const rows = Math.ceil(peers.length / 2);
-    const height = Math.max(145, rows * 32 + 18);
+    const height = Math.max(158, rows * 42 + 18);
     svg.setAttribute("viewBox", `0 0 220 ${height}`);
     svg.setAttribute("aria-label", `Connections from ${this._config.site}`);
     const add = (tag, attrs, text) => {
@@ -312,8 +312,8 @@ class TcpmeshCard extends HTMLElement {
     };
     const { colors } = TcpmeshCard;
     const fivePeerPositions = [
-      { x: 4, y: 28 }, { x: 158, y: 28 }, { x: 4, y: 97 },
-      { x: 158, y: 97 }, { x: 81, y: 130 },
+      { x: 4, y: 26 }, { x: 158, y: 26 }, { x: 4, y: 97 },
+      { x: 158, y: 97 }, { x: 81, y: 139 },
     ];
     const nodes = peers.map((peer, index) => {
       if (peers.length === 5) return { ...peer, ...fivePeerPositions[index] };
@@ -325,20 +325,28 @@ class TcpmeshCard extends HTMLElement {
       add("line", { x1: 110, y1: height / 2, x2: node.x + 29, y2: node.y,
         stroke: colors[node.status], "stroke-opacity": ".8", "stroke-width": "1.2" });
     }
-    const drawBox = (x, y, name, color, center = false) => {
-      add("rect", { x, y: y - 11, width: 58, height: 22, rx: 5,
+    const drawBox = (x, y, name, color, detail) => {
+      const center = detail === undefined;
+      const half = center ? 11 : 15;
+      add("rect", { x, y: y - half, width: 58, height: 2 * half, rx: 5,
         fill: center ? "var(--primary-color, #4485b4)" : "var(--card-background-color, #333)",
         stroke: color });
-      if (!center) add("circle", { cx: x + 8, cy: y, r: 2.5, fill: color });
-      const text = add("text", { x: center ? x + 29 : x + 14, y: y + 3,
+      if (!center) add("circle", { cx: x + 8, cy: y - 5, r: 2.5, fill: color });
+      const text = add("text", { x: center ? x + 29 : x + 14, y: center ? y + 3 : y - 2,
         "font-size": "9", "text-anchor": center ? "middle" : "start" },
       name.length > 8 ? `${name.slice(0, 7)}\u2026` : name);
       const title = document.createElementNS(ns, "title");
       title.textContent = name;
       text.appendChild(title);
+      if (!center) add("text", { x: x + 14, y: y + 10, "font-size": "8", opacity: ".7" }, detail);
     };
-    for (const node of nodes) drawBox(node.x, node.y, node.name, colors[node.status]);
-    drawBox(81, height / 2, this._config.site, "var(--primary-color, #4485b4)", true);
+    for (const node of nodes) {
+      const detail = node.status === "disconnected" ? "Down"
+        : node.status === "unknown" ? "Unknown"
+          : node.latency === null ? "\u2014" : `${Number(node.latency.toFixed(1))} ms`;
+      drawBox(node.x, node.y, node.name, colors[node.status], detail);
+    }
+    drawBox(81, height / 2, this._config.site, "var(--primary-color, #4485b4)");
   }
 }
 
